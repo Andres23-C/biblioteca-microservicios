@@ -40,3 +40,5 @@ Para cambiar claves, copiar `.env.example` como `.env`.
   Valida que existan llamando a `GET /api/lectores/{id}` y `GET /api/libros/{id}`, reenviando el token.
   Ojo: consultar lectores requiere rol ADMIN o BIBLIOTECARIO.
 - Dentro de `catalogo_db`, `libros.categoria_id` sí es llave foránea.
+- Requisito del profesor: capas DTO + Service + Repository (ver `usuarios-service`) y datos iniciales en `data.sql`.
+- CRUD completo en al menos 3 de las 4 entidades (lectores ya está).
