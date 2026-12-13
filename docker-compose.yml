@@ -1,0 +1,105 @@
+name: biblioteca
+
+x-db: &db
+  image: postgres:17-alpine
+  restart: unless-stopped
+
+x-healthcheck: &db-health
+  test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+  interval: 5s
+  timeout: 3s
+  retries: 10
+
+services:
+  usuarios-db:
+    <<: *db
+    environment:
+      POSTGRES_DB: usuarios_db
+      POSTGRES_USER: ${DB_USER:-biblioteca}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-biblioteca}
+    volumes: [usuarios-data:/var/lib/postgresql/data]
+    healthcheck: *db-health
+
+  usuarios-service:
+    build: ./usuarios-service
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://usuarios-db:5432/usuarios_db
+      DB_USER: ${DB_USER:-biblioteca}
+      DB_PASSWORD: ${DB_PASSWORD:-biblioteca}
+      JWT_SECRET: ${JWT_SECRET:-clave-solo-para-desarrollo-cambiar-en-produccion-123}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@biblioteca.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin12345}
+    depends_on:
+      usuarios-db: { condition: service_healthy }
+
+  api-gateway:
+    build: ./api-gateway
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-clave-solo-para-desarrollo-cambiar-en-produccion-123}
+      USUARIOS_URL: http://usuarios-service:8081
+      CATALOGO_URL: http://catalogo-service:8082
+      PRESTAMOS_URL: http://prestamos-service:8083
+      FRONTEND_URL: http://frontend:8084
+    depends_on: [usuarios-service]
+
+  # ---- Parte del Integrante B ----
+  # Cuando cada servicio tenga su código y Dockerfile, borrar su línea "profiles"
+  # (la de la base de datos y la del servicio).
+  catalogo-db:
+    <<: *db
+    profiles: [completo]
+    environment:
+      POSTGRES_DB: catalogo_db
+      POSTGRES_USER: ${DB_USER:-biblioteca}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-biblioteca}
+    volumes: [catalogo-data:/var/lib/postgresql/data]
+    healthcheck: *db-health
+
+  catalogo-service:
+    build: ./catalogo-service
+    profiles: [completo]
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://catalogo-db:5432/catalogo_db
+      DB_USER: ${DB_USER:-biblioteca}
+      DB_PASSWORD: ${DB_PASSWORD:-biblioteca}
+    depends_on:
+      catalogo-db: { condition: service_healthy }
+
+  prestamos-db:
+    <<: *db
+    profiles: [completo]
+    environment:
+      POSTGRES_DB: prestamos_db
+      POSTGRES_USER: ${DB_USER:-biblioteca}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-biblioteca}
+    volumes: [prestamos-data:/var/lib/postgresql/data]
+    healthcheck: *db-health
+
+  prestamos-service:
+    build: ./prestamos-service
+    profiles: [completo]
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://prestamos-db:5432/prestamos_db
+      DB_USER: ${DB_USER:-biblioteca}
+      DB_PASSWORD: ${DB_PASSWORD:-biblioteca}
+      USUARIOS_URL: http://usuarios-service:8081
+      CATALOGO_URL: http://catalogo-service:8082
+    depends_on:
+      prestamos-db: { condition: service_healthy }
+
+  frontend:
+    build: ./frontend
+    profiles: [completo]
+    restart: unless-stopped
+    environment:
+      GATEWAY_URL: http://api-gateway:8080
+
+volumes:
+  usuarios-data:
+  catalogo-data:
+  prestamos-data:
