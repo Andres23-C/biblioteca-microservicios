@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('libros')}"></nav>
+<main class="container py-4" style="max-width: 640px;">
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+  <div class="card form-card">
+    <div class="card-body p-4">
+      <h4 class="fw-bold mb-4">
+        <i class="bi bi-journal-plus text-primary"></i>
+        <span th:text="${libro == null} ? 'Nuevo libro' : 'Editar libro'">Nuevo libro</span>
+      </h4>
+      <form th:action="${libro == null} ? @{/libros} : @{/libros/{id}/editar(id=${libro.id})}" method="post">
+        <div class="mb-3">
+          <label class="form-label" for="titulo">Título</label>
+          <input class="form-control" id="titulo" name="titulo" required th:value="${libro?.titulo}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="autor">Autor</label>
+          <input class="form-control" id="autor" name="autor" required th:value="${libro?.autor}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="categoriaId">Categoría</label>
+          <select class="form-select" id="categoriaId" name="categoriaId" required>
+            <option value="">-- Selecciona una categoría --</option>
+            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                    th:selected="${libro != null and libro.categoriaId == c.id}"></option>
+          </select>
+          <div class="form-text">¿Falta una? Créala en <a th:href="@{/categorias}">Categorías</a>.</div>
+        </div>
+        <div class="mb-4" th:if="${libro == null}">
+          <label class="form-label" for="cantidad">Ejemplares iniciales</label>
+          <input class="form-control" type="number" id="cantidad" name="cantidad" min="0" max="50" value="1">
+          <div class="form-text">Cuántas copias físicas llegaron. Después puedes agregar más desde "Ejemplares".</div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <a class="btn btn-outline-secondary" th:href="@{/libros}"><i class="bi bi-x-circle"></i> Cancelar</a>
+          <button class="btn btn-primary"><i class="bi bi-check-circle"></i> Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+</body>
+</html>

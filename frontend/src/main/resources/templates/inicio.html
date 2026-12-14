@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('inicio')}"></nav>
+<main class="container py-5" style="max-width: 1000px;">
+  <div class="text-center mb-5">
+    <h1 class="fw-bold"><i class="bi bi-book-half text-primary"></i> Sistema de Préstamos de Biblioteca</h1>
+    <p class="text-muted">Consulta el catálogo, registra préstamos y controla las devoluciones en un solo lugar.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-6 col-md-3">
+      <a class="card tarjeta-stat text-center p-4 h-100" th:href="@{/libros}">
+        <div class="icono-circulo bg-primary-subtle text-primary"><i class="bi bi-journal-bookmark-fill"></i></div>
+        <div class="fw-medium">Libros</div>
+        <span class="badge text-bg-primary mt-2 fs-6" th:text="${totalLibros}">0</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a class="card tarjeta-stat text-center p-4 h-100" th:href="@{/libros}">
+        <div class="icono-circulo bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+        <div class="fw-medium">Ejemplares aptos</div>
+        <span class="badge text-bg-success mt-2 fs-6" th:text="${totalDisponibles}">0</span>
+      </a>
+    </div>
+    <th:block th:if="${prestamosActivos != null}">
+      <div class="col-6 col-md-3">
+        <a class="card tarjeta-stat text-center p-4 h-100" th:href="@{/prestamos}">
+          <div class="icono-circulo bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></div>
+          <div class="fw-medium">Préstamos activos</div>
+          <span class="badge text-bg-warning mt-2 fs-6" th:text="${prestamosActivos}">0</span>
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a class="card tarjeta-stat text-center p-4 h-100" th:href="@{/prestamos}">
+          <div class="icono-circulo bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="fw-medium">Vencidos</div>
+          <span class="badge text-bg-danger mt-2 fs-6" th:text="${prestamosVencidos}">0</span>
+        </a>
+      </div>
+    </th:block>
+  </div>
+
+  <div class="text-center mt-5" th:if="${prestamosActivos != null}">
+    <a class="btn btn-primary btn-lg" th:href="@{/prestamos/nuevo}"><i class="bi bi-plus-circle"></i> Registrar un préstamo</a>
+  </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+</body>
+</html>

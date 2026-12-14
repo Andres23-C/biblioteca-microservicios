@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('libros')}"></nav>
+<main class="container py-4" style="max-width: 900px;">
+  <a class="text-decoration-none" th:href="@{/libros}"><i class="bi bi-arrow-left"></i> Volver a libros</a>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 my-3">
+    <div>
+      <h2 class="fw-bold m-0"><i class="bi bi-stack text-primary"></i> Ejemplares</h2>
+      <div class="text-muted"><span class="fw-bold" th:text="${libro.titulo}"></span> · <span th:text="${libro.autor}"></span></div>
+      <div class="mt-1"><span class="badge text-bg-warning">Prestados ahora: <span th:text="${prestados}">0</span></span></div>
+    </div>
+    <form class="d-flex gap-2 align-items-end" th:action="@{/libros/{id}/ejemplares(id=${libro.id})}" method="post">
+      <div>
+        <label class="form-label small mb-1" for="cantidad">Agregar copias nuevas</label>
+        <input class="form-control" type="number" id="cantidad" name="cantidad" min="1" max="50" value="1" style="width: 110px;">
+      </div>
+      <button class="btn btn-primary"><i class="bi bi-plus-circle"></i> Agregar</button>
+    </form>
+  </div>
+
+  <div class="alert alert-success" th:if="${ok}" th:text="${ok}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="card tabla-card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Código</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${ejemplares}">
+            <td class="fw-bold" th:text="${e.codigo}"></td>
+            <td>
+              <form class="d-flex gap-2 m-0" th:action="@{/libros/{l}/ejemplares/{e}/editar(l=${libro.id},e=${e.id})}" method="post">
+                <input type="hidden" name="codigo" th:value="${e.codigo}">
+                <select class="form-select form-select-sm" name="estado" style="max-width: 180px;" aria-label="Estado">
+                  <option value="DISPONIBLE" th:selected="${e.estado == 'DISPONIBLE'}">Disponible</option>
+                  <option value="EN_REPARACION" th:selected="${e.estado == 'EN_REPARACION'}">En reparación</option>
+                  <option value="DE_BAJA" th:selected="${e.estado == 'DE_BAJA'}">De baja</option>
+                </select>
+                <button class="btn btn-sm btn-outline-primary"><i class="bi bi-check2"></i> Guardar</button>
+              </form>
+            </td>
+            <td class="text-end">
+              <form class="d-inline m-0" th:action="@{/libros/{l}/ejemplares/{e}/eliminar(l=${libro.id},e=${e.id})}" method="post"
+                    onsubmit="return confirm('¿Eliminar este ejemplar?');">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(ejemplares)}">
+            <td colspan="3" class="text-center text-muted py-4">Este libro todavía no tiene ejemplares.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="text-muted small mt-3">Solo los ejemplares "Disponible" se pueden prestar. Los marcados en reparación o de baja no cuentan.</p>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+</body>
+</html>

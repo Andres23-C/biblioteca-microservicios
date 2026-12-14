@@ -45,12 +45,9 @@ services:
       FRONTEND_URL: http://frontend:8084
     depends_on: [usuarios-service]
 
-  # ---- Parte del Integrante B ----
-  # Cuando cada servicio tenga su código y Dockerfile, borrar su línea "profiles"
-  # (la de la base de datos y la del servicio).
+  # ---- Catálogo, préstamos y frontend ----
   catalogo-db:
     <<: *db
-    profiles: [completo]
     environment:
       POSTGRES_DB: catalogo_db
       POSTGRES_USER: ${DB_USER:-biblioteca}
@@ -60,7 +57,6 @@ services:
 
   catalogo-service:
     build: ./catalogo-service
-    profiles: [completo]
     restart: unless-stopped
     environment:
       DB_URL: jdbc:postgresql://catalogo-db:5432/catalogo_db
@@ -71,7 +67,6 @@ services:
 
   prestamos-db:
     <<: *db
-    profiles: [completo]
     environment:
       POSTGRES_DB: prestamos_db
       POSTGRES_USER: ${DB_USER:-biblioteca}
@@ -81,7 +76,6 @@ services:
 
   prestamos-service:
     build: ./prestamos-service
-    profiles: [completo]
     restart: unless-stopped
     environment:
       DB_URL: jdbc:postgresql://prestamos-db:5432/prestamos_db
@@ -94,7 +88,6 @@ services:
 
   frontend:
     build: ./frontend
-    profiles: [completo]
     restart: unless-stopped
     environment:
       GATEWAY_URL: http://api-gateway:8080

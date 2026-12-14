@@ -1,0 +1,23 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: prestamos-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/prestamos_db}
+    username: ${DB_USER:biblioteca}
+    password: ${DB_PASSWORD:biblioteca}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+
+app:
+  usuarios-url: ${USUARIOS_URL:http://localhost:8081}
+  catalogo-url: ${CATALOGO_URL:http://localhost:8082}

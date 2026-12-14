@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | api-gateway | 8080 | - | - | A |
 | usuarios-service | 8081 | usuarios_db | usuarios, lectores (A) | A |
-| catalogo-service | 8082 | catalogo_db | libros (B), categorias (D) | B |
+| catalogo-service | 8082 | catalogo_db | libros (B), categorias, ejemplares (D) | B |
 | prestamos-service | 8083 | prestamos_db | prestamos (C) | B |
 | frontend | 8084 | - | - | B |
 
@@ -29,16 +29,10 @@ Java 21, Spring Boot 4.1.2, Spring Cloud 2025.1.2, PostgreSQL 17.
 
 Para cambiar claves, copiar `.env.example` como `.env`.
 
-## Contrato para el Integrante B
+## Parte B
 
-- Usar las mismas versiones y un `Dockerfile` igual al de `usuarios-service`.
-- Puertos de la tabla y variables `DB_URL`, `DB_USER`, `DB_PASSWORD`.
-- Rutas: `/api/libros`, `/api/categorias`, `/api/prestamos`. Las vistas van en cualquier otra ruta.
-- El gateway exige `Authorization: Bearer <token>` en toda `/api/**` excepto `/api/auth/**`.
-- El frontend hace login en `/api/auth/login`, guarda el token en sesión y lo envía en cada llamada a `GATEWAY_URL`.
-- `prestamos` guarda `lectorId` y `libroId` sin llave foránea real (están en otras bases de datos).
-  Valida que existan llamando a `GET /api/lectores/{id}` y `GET /api/libros/{id}`, reenviando el token.
-  Ojo: consultar lectores requiere rol ADMIN o BIBLIOTECARIO.
-- Dentro de `catalogo_db`, `libros.categoria_id` sí es llave foránea.
-- Requisito del profesor: capas DTO + Service + Repository (ver `usuarios-service`) y datos iniciales en `data.sql`.
-- CRUD completo en al menos 3 de las 4 entidades (lectores ya está).
+- Web: http://localhost:8080 (admin@biblioteca.local / Admin12345)
+- CRUD: `/api/libros`, `/api/categorias`, `/api/libros/{id}/ejemplares`, `/api/prestamos`
+- Devolución: `PUT /api/prestamos/{id}/devolucion`
+- `libros.categoria_id` y `ejemplares.libro_id` son llaves foráneas. `prestamos.lector_id` y `libro_id`
+  se validan por REST porque cada servicio tiene su base de datos.
