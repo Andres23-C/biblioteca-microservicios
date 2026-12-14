@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('nuevo')}"></nav>
+<main class="container py-4" style="max-width: 640px;">
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+  <div class="card form-card">
+    <div class="card-body p-4">
+      <h4 class="fw-bold mb-4"><i class="bi bi-plus-circle-fill text-primary"></i> Nuevo préstamo</h4>
+      <form th:action="@{/prestamos}" method="post">
+        <div class="mb-3">
+          <label class="form-label" for="lectorId">Lector</label>
+          <select class="form-select" id="lectorId" name="lectorId" required>
+            <option value="" selected>-- Selecciona un lector --</option>
+            <option th:each="l : ${lectores}" th:value="${l.id}" th:text="|${l.nombre} (${l.documento})|"></option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="libroId">Libro</label>
+          <select class="form-select" id="libroId" name="libroId" required>
+            <option value="" selected>-- Selecciona un libro --</option>
+            <option th:each="l : ${libros}" th:value="${l.id}" th:disabled="${l.disponibles == 0}"
+                    th:text="${l.disponibles == 0} ? |${l.titulo} (sin ejemplares)| : |${l.titulo} (${l.disponibles} disponibles)|"></option>
+          </select>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label" for="fechaSalida">Fecha de salida</label>
+            <input class="form-control" type="date" id="fechaSalida" name="fechaSalida" th:value="${hoy}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="fechaLimite">Fecha límite</label>
+            <input class="form-control" type="date" id="fechaLimite" name="fechaLimite" th:value="${limite}" required>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <a class="btn btn-outline-secondary" th:href="@{/prestamos}"><i class="bi bi-x-circle"></i> Cancelar</a>
+          <button class="btn btn-primary"><i class="bi bi-check-circle"></i> Registrar préstamo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('prestamos')}"></nav>
+<main class="container py-4" style="max-width: 1100px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h2 class="fw-bold m-0"><i class="bi bi-arrow-left-right text-primary"></i> Préstamos</h2>
+    <a class="btn btn-primary" th:href="@{/prestamos/nuevo}"><i class="bi bi-plus-circle"></i> Nuevo préstamo</a>
+  </div>
+
+  <div class="alert alert-success" th:if="${ok}" th:text="${ok}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="btn-group mb-3" role="group" aria-label="Filtrar por estado" id="filtros">
+    <button type="button" class="btn btn-outline-primary active" data-filtro="">Todos</button>
+    <button type="button" class="btn btn-outline-primary" data-filtro="curso">En curso</button>
+    <button type="button" class="btn btn-outline-primary" data-filtro="vencido">Vencidos</button>
+    <button type="button" class="btn btn-outline-primary" data-filtro="devuelto">Devueltos</button>
+  </div>
+
+  <div class="card tabla-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Lector</th><th>Libro</th><th>Salida</th><th>Límite</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${prestamos}"
+              th:attr="data-estado=${p.fechaDevolucion != null} ? 'devuelto' : (${p.fechaLimite.isBefore(hoy)} ? 'vencido' : 'curso')">
+            <td class="fw-bold"><i class="bi bi-person text-muted"></i> <span th:text="${lectores[p.lectorId] ?: p.lectorId}"></span></td>
+            <td th:text="${libros[p.libroId] ?: p.libroId}"></td>
+            <td><span class="badge text-bg-light border" th:text="${p.fechaSalida}"></span></td>
+            <td><span class="badge text-bg-light border" th:text="${p.fechaLimite}"></span></td>
+            <td>
+              <span th:if="${p.fechaDevolucion != null}" class="badge text-bg-success">
+                <i class="bi bi-check-circle"></i> Devuelto <span th:text="${p.fechaDevolucion}"></span>
+              </span>
+              <span th:if="${p.fechaDevolucion == null and p.fechaLimite.isBefore(hoy)}" class="badge text-bg-danger">
+                <i class="bi bi-exclamation-triangle"></i> Vencido
+              </span>
+              <span th:if="${p.fechaDevolucion == null and !p.fechaLimite.isBefore(hoy)}" class="badge text-bg-warning">
+                <i class="bi bi-hourglass-split"></i> En curso
+              </span>
+            </td>
+            <td class="text-end">
+              <form th:if="${p.fechaDevolucion == null}" th:action="@{/prestamos/{id}/devolver(id=${p.id})}" method="post"
+                    class="m-0" onsubmit="return confirm('¿Registrar la devolución de este libro?');">
+                <button class="btn btn-sm btn-outline-success"><i class="bi bi-box-arrow-in-down"></i> Devolver</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(prestamos)}">
+            <td colspan="6" class="text-center text-muted py-4">Todavía no hay préstamos registrados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+<script>
+  // Filtra la tabla por estado sin recargar la página.
+  document.querySelectorAll('#filtros button').forEach(function (boton) {
+    boton.addEventListener('click', function () {
+      document.querySelectorAll('#filtros button').forEach(function (b) { b.classList.remove('active'); });
+      boton.classList.add('active');
+      var filtro = boton.dataset.filtro;
+      document.querySelectorAll('tbody tr[data-estado]').forEach(function (fila) {
+        fila.style.display = !filtro || fila.dataset.estado === filtro ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

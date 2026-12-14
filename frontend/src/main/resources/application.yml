@@ -1,0 +1,17 @@
+server:
+  port: 8084
+  tomcat:
+    # Redirecciones relativas: el navegador entra por el gateway (8080).
+    use-relative-redirects: true
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        same-site: lax
+
+spring:
+  application:
+    name: frontend
+
+app:
+  gateway-url: ${GATEWAY_URL:http://localhost:8080}

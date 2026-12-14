@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('libros')}"></nav>
+<main class="container py-4" style="max-width: 1100px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h2 class="fw-bold m-0"><i class="bi bi-journal-bookmark-fill text-primary"></i> Libros</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <div class="input-group" style="max-width: 300px;">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input id="buscar" type="search" class="form-control" placeholder="Buscar por título, autor o categoría" aria-label="Buscar libros">
+      </div>
+      <a th:if="${personal}" class="btn btn-primary" th:href="@{/libros/nuevo}"><i class="bi bi-plus-circle"></i> Agregar libro</a>
+    </div>
+  </div>
+
+  <div class="alert alert-success" th:if="${ok}" th:text="${ok}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="card tabla-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="tablaLibros">
+        <thead>
+          <tr>
+            <th>Título</th><th>Autor</th><th>Categoría</th><th class="text-center">Disponibles</th>
+            <th th:if="${personal}" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="l : ${libros}">
+            <td class="fw-bold" th:text="${l.titulo}"></td>
+            <td><i class="bi bi-person text-muted"></i> <span th:text="${l.autor}"></span></td>
+            <td><span class="badge text-bg-info" th:text="${l.categoria}"></span></td>
+            <td class="text-center">
+              <span th:if="${l.aptos == 0}" class="badge text-bg-secondary">Sin ejemplares</span>
+              <span th:if="${l.aptos > 0 and l.disponibles == 0}" class="badge text-bg-danger">Todos prestados</span>
+              <span th:if="${l.disponibles > 0}" class="badge text-bg-success" th:text="|${l.disponibles} de ${l.aptos}|"></span>
+            </td>
+            <td th:if="${personal}" class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" th:href="@{/libros/{id}/ejemplares(id=${l.id})}"><i class="bi bi-stack"></i> Ejemplares</a>
+              <a class="btn btn-sm btn-outline-primary" th:href="@{/libros/{id}/editar(id=${l.id})}"><i class="bi bi-pencil-square"></i> Editar</a>
+              <form class="d-inline" th:action="@{/libros/{id}/eliminar(id=${l.id})}" method="post"
+                    onsubmit="return confirm('¿Eliminar este libro y todos sus ejemplares?');">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(libros)}">
+            <td th:colspan="${personal} ? 5 : 4" class="text-center text-muted py-4">Aún no hay libros en el catálogo.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+<script>
+  document.getElementById('buscar').addEventListener('input', function () {
+    var q = this.value.toLowerCase();
+    document.querySelectorAll('#tablaLibros tbody tr').forEach(function (fila) {
+      fila.style.display = fila.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

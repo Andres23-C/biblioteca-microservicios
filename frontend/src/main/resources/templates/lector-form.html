@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('lectores')}"></nav>
+<main class="container py-4" style="max-width: 640px;">
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+  <div class="card form-card">
+    <div class="card-body p-4">
+      <h4 class="fw-bold mb-4">
+        <i class="bi bi-person-plus-fill text-primary"></i>
+        <span th:text="${lector == null} ? 'Nuevo lector' : 'Editar lector'">Nuevo lector</span>
+      </h4>
+      <form th:action="${lector == null} ? @{/lectores} : @{/lectores/{id}/editar(id=${lector.id})}" method="post">
+        <div class="mb-3">
+          <label class="form-label" for="nombre">Nombre completo</label>
+          <input class="form-control" id="nombre" name="nombre" required th:value="${lector?.nombre}">
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="documento">Documento</label>
+            <input class="form-control" id="documento" name="documento" required th:value="${lector?.documento}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="tipo">Tipo</label>
+            <select class="form-select" id="tipo" name="tipo" required>
+              <option value="ESTUDIANTE" th:selected="${lector == null or lector.tipo == 'ESTUDIANTE'}">Estudiante</option>
+              <option value="PROFESOR" th:selected="${lector != null and lector.tipo == 'PROFESOR'}">Profesor</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="email">Correo electrónico</label>
+          <input class="form-control" type="email" id="email" name="email" required th:value="${lector?.email}">
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <a class="btn btn-outline-secondary" th:href="@{/lectores}"><i class="bi bi-x-circle"></i> Cancelar</a>
+          <button class="btn btn-primary"><i class="bi bi-check-circle"></i> Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+</body>
+</html>

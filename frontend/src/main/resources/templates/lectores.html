@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza}"></head>
+<body>
+<nav th:replace="~{base :: menu('lectores')}"></nav>
+<main class="container py-4" style="max-width: 1000px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h2 class="fw-bold m-0"><i class="bi bi-people-fill text-primary"></i> Lectores</h2>
+    <a class="btn btn-primary" th:href="@{/lectores/nuevo}"><i class="bi bi-plus-circle"></i> Agregar lector</a>
+  </div>
+
+  <div class="alert alert-success" th:if="${ok}" th:text="${ok}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="card tabla-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Nombre</th><th>Documento</th><th>Correo</th><th>Tipo</th><th class="text-end">Acciones</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${lectores}">
+            <td class="fw-bold"><i class="bi bi-person text-muted"></i> <span th:text="${l.nombre}"></span></td>
+            <td th:text="${l.documento}"></td>
+            <td><i class="bi bi-envelope text-muted"></i> <span th:text="${l.email}"></span></td>
+            <td>
+              <span th:if="${l.tipo == 'PROFESOR'}" class="badge text-bg-primary">Profesor</span>
+              <span th:if="${l.tipo != 'PROFESOR'}" class="badge text-bg-info">Estudiante</span>
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" th:href="@{/lectores/{id}/editar(id=${l.id})}"><i class="bi bi-pencil-square"></i> Editar</a>
+              <form class="d-inline" th:action="@{/lectores/{id}/eliminar(id=${l.id})}" method="post"
+                    onsubmit="return confirm('¿Eliminar este lector?');">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(lectores)}">
+            <td colspan="5" class="text-center text-muted py-4">No hay lectores registrados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+</body>
+</html>
